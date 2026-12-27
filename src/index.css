@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --color-ink: #1D1D1F;
+  --color-muted: #6E6E73;
+  --color-surface: #F5F5F7;
+  --color-surface-soft: #FBFBFD;
+  --color-accent: #007AFF;
+  --color-accent-hover: #0062CC;
+  --color-whatsapp: #25D366;
+}
+
+@layer base {
+  html {
+    background-color: #FFFFFF;
+    color: #1D1D1F;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #FFFFFF;
+    color: #1D1D1F;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  section[id] {
+    scroll-margin-top: 64px;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #007AFF;
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle iOS hairline separator utility */
+.ios-hairline {
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Slim frosted white sticky header */
+.ios-glass-nav {
+  background-color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.ios-glass-nav.is-scrolled {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 20px -12px rgba(0, 0, 0, 0.1);
+}
+
+/* Hide scrollbars cleanly where horizontal scrolling is used */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes ambientDriftOne {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3.5vw, 2.5vh, 0) scale(1.06);
+  }
+}
+
+@keyframes ambientDriftTwo {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-3.5vw, -3vh, 0) scale(1.07);
+  }
+}
+
+@keyframes ambientDriftThree {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2.5vw, -2vh, 0) scale(1.05);
+  }
+}
+
+.ambient-orb-1 {
+  animation: ambientDriftOne 24s ease-in-out infinite;
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.ambient-orb-2 {
+  animation: ambientDriftTwo 30s ease-in-out infinite;
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.ambient-orb-3 {
+  animation: ambientDriftThree 27s ease-in-out infinite;
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Subtle fine dot lattice for editorial depth on pure white */
+.ambient-dots {
+  background-image: radial-gradient(rgba(0, 122, 255, 0.075) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ambient-orb-1,
+  .ambient-orb-2,
+  .ambient-orb-3 {
+    animation: none;
+    will-change: auto;
+  }
+}

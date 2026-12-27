@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Public artist profile, biography, featured video, social links, booking contact details, and footer copy.",
+      "type": "object",
+      "properties": {
+        "artistName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "heroIntro": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "heroImageUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "aboutImageUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "logoUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "bornDate": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "profession": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "musicLabel": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "biography": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "featuredVideoUrl": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "featuredVideoTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "featuredVideoSubtitle": { "type": "string", "maxLength": 300 },
+        "featuredVideoThumbUrl": { "type": "string", "maxLength": 600 },
+        "youtubeChannelUrl": { "type": "string", "maxLength": 400 },
+        "instagramUrl": { "type": "string", "maxLength": 400 },
+        "facebookUrl": { "type": "string", "maxLength": 400 },
+        "spotifyUrl": { "type": "string", "maxLength": 400 },
+        "appleMusicUrl": { "type": "string", "maxLength": 400 },
+        "jiosaavnUrl": { "type": "string", "maxLength": 400 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "whatsappPrefill": { "type": "string", "maxLength": 300 },
+        "officialEmail": { "type": "string", "maxLength": 160 },
+        "contactSubtitle": { "type": "string", "maxLength": 240 },
+        "footerDescription": { "type": "string", "maxLength": 400 },
+        "copyrightText": { "type": "string", "maxLength": 160 },
+        "testimonialsNotice": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "artistName",
+        "fullName",
+        "tagline",
+        "heroIntro",
+        "heroImageUrl",
+        "aboutImageUrl",
+        "logoUrl",
+        "bornDate",
+        "location",
+        "profession",
+        "musicLabel",
+        "biography",
+        "featuredVideoUrl",
+        "featuredVideoTitle",
+        "whatsappNumber",
+        "officialEmail",
+        "copyrightText",
+        "updatedAt"
+      ]
+    },
+    "Song": {
+      "title": "Song",
+      "description": "A song or single in the artist discography.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Devotional", "Folk", "Single"] },
+        "releaseYear": { "type": "string", "maxLength": 12 },
+        "artworkUrl": { "type": "string", "maxLength": 600 },
+        "credit": { "type": "string", "maxLength": 160 },
+        "spotifyUrl": { "type": "string", "maxLength": 400 },
+        "youtubeUrl": { "type": "string", "maxLength": 400 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "order", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "A photograph displayed in the artist gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "caption": { "type": "string", "maxLength": 240 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "aspect": { "type": "string", "enum": ["portrait", "square", "landscape"] },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "imageUrl", "aspect", "order", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "A testimonial quote card for the People's Words section.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 120 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "avatarUrl": { "type": "string", "maxLength": 600 },
+        "approved": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "quote", "approved", "order", "updatedAt"]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "Verified artistic highlight, association, or platform milestone.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "title", "description", "order", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Private booking or collaboration enquiry submitted from the contact form.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator directory record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/profile": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Singleton public artist profile and website configuration document."
+    },
+    "/songs/{songId}": {
+      "schema": { "$ref": "#/entities/Song" },
+      "description": "Public discography tracks managed by admins."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Public artist gallery photographs managed by admins."
+    },
+    "/testimonials/{itemId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Public testimonial quotes managed by admins."
+    },
+    "/milestones/{itemId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "Public artistic highlights and associations managed by admins."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Private booking enquiries. Public create only; read, update, and delete strictly restricted to verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin UID registry."
+    }
+  }
+}

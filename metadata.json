@@ -1,0 +1,6 @@
+{
+  "name": "Bhakhar Khambhu — Official Artist Website",
+  "description": "Official portfolio website for Bhakhar Khambhu (Gordhan Ram), Indian singer, songwriter, and musical artist from Sanchore, Rajasthan. Explore Rajasthani folk and devotional music, videos, gallery, and booking enquiries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

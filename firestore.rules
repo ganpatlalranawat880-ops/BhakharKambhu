@@ -1,0 +1,271 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() &&
+        ('email_verified' in request.auth.token) &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() &&
+        ('email' in request.auth.token) &&
+        request.auth.token.email.lower() == 'ganpatlal8140563519@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(data, key, minLen, maxLen) {
+      return (key in data) && data[key] is string && data[key].size() >= minLen && data[key].size() <= maxLen;
+    }
+
+    function isOptionalBoundedString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 5 &&
+        email.size() <= 160 &&
+        email.matches('^[^ ]+@[^ ]+[.][^ ]+$');
+    }
+
+    function isValidSafeUrl(url, maxLen) {
+      return url is string &&
+        url.size() <= maxLen &&
+        (url.size() == 0 || url.matches('^(https?://|/).*'));
+    }
+
+    function isOptionalSafeUrl(data, key, maxLen) {
+      return !(key in data) || isValidSafeUrl(data[key], maxLen);
+    }
+
+    // Entity validation blueprints
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll([
+        'artistName', 'fullName', 'tagline', 'heroIntro', 'heroImageUrl',
+        'aboutImageUrl', 'logoUrl', 'bornDate', 'location', 'profession',
+        'musicLabel', 'biography', 'featuredVideoUrl', 'featuredVideoTitle',
+        'whatsappNumber', 'officialEmail', 'copyrightText', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'artistName', 'fullName', 'tagline', 'heroIntro', 'heroImageUrl',
+        'aboutImageUrl', 'logoUrl', 'bornDate', 'location', 'profession',
+        'musicLabel', 'biography', 'featuredVideoUrl', 'featuredVideoTitle',
+        'featuredVideoSubtitle', 'featuredVideoThumbUrl', 'youtubeChannelUrl',
+        'instagramUrl', 'facebookUrl', 'spotifyUrl', 'appleMusicUrl',
+        'jiosaavnUrl', 'whatsappNumber', 'whatsappPrefill', 'officialEmail',
+        'contactSubtitle', 'footerDescription', 'copyrightText',
+        'testimonialsNotice', 'updatedAt'
+      ]) &&
+      isBoundedString(data, 'artistName', 1, 120) &&
+      isBoundedString(data, 'fullName', 1, 120) &&
+      isBoundedString(data, 'tagline', 1, 160) &&
+      isBoundedString(data, 'heroIntro', 1, 400) &&
+      isValidSafeUrl(data.heroImageUrl, 600) && data.heroImageUrl.size() >= 1 &&
+      isValidSafeUrl(data.aboutImageUrl, 600) && data.aboutImageUrl.size() >= 1 &&
+      isValidSafeUrl(data.logoUrl, 600) && data.logoUrl.size() >= 1 &&
+      isBoundedString(data, 'bornDate', 1, 80) &&
+      isBoundedString(data, 'location', 1, 140) &&
+      isBoundedString(data, 'profession', 1, 160) &&
+      isBoundedString(data, 'musicLabel', 1, 140) &&
+      isBoundedString(data, 'biography', 1, 5000) &&
+      isValidSafeUrl(data.featuredVideoUrl, 400) && data.featuredVideoUrl.size() >= 1 &&
+      isBoundedString(data, 'featuredVideoTitle', 1, 160) &&
+      isOptionalBoundedString(data, 'featuredVideoSubtitle', 300) &&
+      isOptionalSafeUrl(data, 'featuredVideoThumbUrl', 600) &&
+      isOptionalSafeUrl(data, 'youtubeChannelUrl', 400) &&
+      isOptionalSafeUrl(data, 'instagramUrl', 400) &&
+      isOptionalSafeUrl(data, 'facebookUrl', 400) &&
+      isOptionalSafeUrl(data, 'spotifyUrl', 400) &&
+      isOptionalSafeUrl(data, 'appleMusicUrl', 400) &&
+      isOptionalSafeUrl(data, 'jiosaavnUrl', 400) &&
+      isBoundedString(data, 'whatsappNumber', 0, 30) &&
+      isOptionalBoundedString(data, 'whatsappPrefill', 300) &&
+      data.officialEmail is string && (data.officialEmail.size() == 0 || isValidEmail(data.officialEmail)) &&
+      isOptionalBoundedString(data, 'contactSubtitle', 240) &&
+      isOptionalBoundedString(data, 'footerDescription', 400) &&
+      isBoundedString(data, 'copyrightText', 1, 160) &&
+      isOptionalBoundedString(data, 'testimonialsNotice', 240) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSong(data) {
+      return data.keys().hasAll(['title', 'category', 'order', 'updatedAt']) &&
+      data.keys().hasOnly([
+        'title', 'category', 'releaseYear', 'artworkUrl', 'credit',
+        'spotifyUrl', 'youtubeUrl', 'order', 'updatedAt'
+      ]) &&
+      isBoundedString(data, 'title', 1, 160) &&
+      data.category in ['Devotional', 'Folk', 'Single'] &&
+      isOptionalBoundedString(data, 'releaseYear', 12) &&
+      isOptionalSafeUrl(data, 'artworkUrl', 600) &&
+      isOptionalBoundedString(data, 'credit', 160) &&
+      isOptionalSafeUrl(data, 'spotifyUrl', 400) &&
+      isOptionalSafeUrl(data, 'youtubeUrl', 400) &&
+      data.order is number && data.order >= 0 && data.order <= 1000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['title', 'imageUrl', 'aspect', 'order', 'updatedAt']) &&
+      data.keys().hasOnly(['title', 'caption', 'imageUrl', 'aspect', 'order', 'updatedAt']) &&
+      isBoundedString(data, 'title', 1, 120) &&
+      isOptionalBoundedString(data, 'caption', 240) &&
+      isValidSafeUrl(data.imageUrl, 600) && data.imageUrl.size() >= 1 &&
+      data.aspect in ['portrait', 'square', 'landscape'] &&
+      data.order is number && data.order >= 0 && data.order <= 1000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['name', 'quote', 'approved', 'order', 'updatedAt']) &&
+      data.keys().hasOnly(['name', 'role', 'quote', 'avatarUrl', 'approved', 'order', 'updatedAt']) &&
+      isBoundedString(data, 'name', 1, 120) &&
+      isOptionalBoundedString(data, 'role', 120) &&
+      isBoundedString(data, 'quote', 1, 600) &&
+      isOptionalSafeUrl(data, 'avatarUrl', 600) &&
+      data.approved is bool &&
+      data.order is number && data.order >= 0 && data.order <= 1000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMilestone(data) {
+      return data.keys().hasAll(['label', 'title', 'description', 'order', 'updatedAt']) &&
+      data.keys().hasOnly(['label', 'title', 'description', 'order', 'updatedAt']) &&
+      isBoundedString(data, 'label', 1, 80) &&
+      isBoundedString(data, 'title', 1, 140) &&
+      isBoundedString(data, 'description', 1, 400) &&
+      data.order is number && data.order >= 0 && data.order <= 1000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'status', 'createdAt']) &&
+      data.keys().hasOnly(['name', 'email', 'subject', 'message', 'status', 'createdAt']) &&
+      isBoundedString(data, 'name', 2, 120) &&
+      isValidEmail(data.email) &&
+      isBoundedString(data, 'subject', 2, 160) &&
+      isBoundedString(data, 'message', 10, 2000) &&
+      data.status in ['new', 'reviewed', 'resolved'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+      isValidEmail(data.email) &&
+      data.role == 'admin' &&
+      data.createdAt is timestamp;
+    }
+
+    // Public artist site singleton settings
+    match /settings/{docId} {
+      allow get: if isValidId(docId) && docId == 'profile';
+      allow create: if isValidId(docId) && docId == 'profile' && isAdmin() && isValidSiteProfile(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(docId) && docId == 'profile' && isAdmin() && isValidSiteProfile(incoming()) && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly([
+        'artistName', 'fullName', 'tagline', 'heroIntro', 'heroImageUrl',
+        'aboutImageUrl', 'logoUrl', 'bornDate', 'location', 'profession',
+        'musicLabel', 'biography', 'featuredVideoUrl', 'featuredVideoTitle',
+        'featuredVideoSubtitle', 'featuredVideoThumbUrl', 'youtubeChannelUrl',
+        'instagramUrl', 'facebookUrl', 'spotifyUrl', 'appleMusicUrl',
+        'jiosaavnUrl', 'whatsappNumber', 'whatsappPrefill', 'officialEmail',
+        'contactSubtitle', 'footerDescription', 'copyrightText',
+        'testimonialsNotice', 'updatedAt'
+      ]);
+      allow delete: if false;
+    }
+
+    // Public discography
+    match /songs/{songId} {
+      allow get: if isValidId(songId);
+      allow list: if resource.data.order >= 0;
+      allow create: if isValidId(songId) && isAdmin() && isValidSong(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(songId) && isAdmin() && isValidSong(incoming()) && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly([
+        'title', 'category', 'releaseYear', 'artworkUrl', 'credit',
+        'spotifyUrl', 'youtubeUrl', 'order', 'updatedAt'
+      ]);
+      allow delete: if isValidId(songId) && isAdmin();
+    }
+
+    // Public photo gallery
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.order >= 0;
+      allow create: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming()) && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly([
+        'title', 'caption', 'imageUrl', 'aspect', 'order', 'updatedAt'
+      ]);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // Public testimonials
+    match /testimonials/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.order >= 0;
+      allow create: if isValidId(itemId) && isAdmin() && isValidTestimonial(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(itemId) && isAdmin() && isValidTestimonial(incoming()) && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly([
+        'name', 'role', 'quote', 'avatarUrl', 'approved', 'order', 'updatedAt'
+      ]);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // Public artistic milestones
+    match /milestones/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.order >= 0;
+      allow create: if isValidId(itemId) && isAdmin() && isValidMilestone(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(itemId) && isAdmin() && isValidMilestone(incoming()) && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly([
+        'label', 'title', 'description', 'order', 'updatedAt'
+      ]);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // Private visitor booking enquiries (PII isolated)
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin() && resource.data.status in ['new', 'reviewed', 'resolved'];
+      allow create: if isValidId(enquiryId) && isValidEnquiry(incoming()) && incoming().status == 'new' && incoming().createdAt == request.time;
+      allow update: if isValidId(enquiryId) && isAdmin() && isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Authorized admin directory
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
+      allow list: if isAdmin() && resource.data.role == 'admin';
+      allow create: if isValidId(adminUid) && isAdmin() && isValidAdminRecord(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isAdmin() && adminUid != request.auth.uid;
+    }
+  }
+}
